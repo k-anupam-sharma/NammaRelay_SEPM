@@ -3,7 +3,6 @@
 > **In One Sentence:** Unlike Google Maps or Apple Maps—which only show static paths—**NammaRelay** acts like an active air-traffic controller for **Bengaluru's BMTC Buses, Namma Metro, and Trains**, predicting broken transfers *before* you get stranded, checking safe station exit gates via OpenStreetMap, and recommending feeder-bus holds for human dispatcher approval.
 
 - **Live Web App (Vercel):** https://namma-relay.vercel.app
-- **Hands-Free Voice Guide (ElevenLabs ElevenAgents):** https://elevenlabs.io/app/talk-to?agent_id=agent_7201m9gnnvhefzh89vhgeyh5e59b
 
 ---
 
