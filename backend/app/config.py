@@ -1,11 +1,13 @@
 """Application configuration for NammaRelay backend."""
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+# Vercel Functions have a read-only code bundle; /tmp is writable on Fluid Compute.
+DATA_DIR = Path("/tmp/nammarelay_data") if os.environ.get("VERCEL") else (BASE_DIR / "data")
 
 
 class Settings(BaseSettings):

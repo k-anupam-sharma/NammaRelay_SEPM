@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Activity, CheckCircle2, Play, RefreshCw, ShieldAlert, XCircle } from "lucide-react";
 import type { EvalSuiteResult, ObservabilityMetrics } from "@/types/nammarelay";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export function ObservabilityPanel({ refreshSignal }: { refreshSignal: number }) {
   const [metrics, setMetrics] = useState<ObservabilityMetrics | null>(null);

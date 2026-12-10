@@ -108,14 +108,45 @@ print(json.dumps({{
     if settings.e2b_api_key:
         runtime_label = "e2b-compatible-local-fallback"
 
-    proc = subprocess.run(
-        [sys.executable, "-I", "-c", sim_script],
-        capture_output=True,
-        text=True,
-        timeout=4,
-        check=True,
-    )
-    out = json.loads(proc.stdout.strip())
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", sim_script],
+            capture_output=True,
+            text=True,
+            timeout=4,
+            check=True,
+        )
+        out = json.loads(proc.stdout.strip())
+    except Exception:
+        # Serverless-safe AST-validated fallback if subprocess spawn is restricted
+        import io
+        import math
+        import random
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        safe_globals: dict[str, Any] = {
+            "__builtins__": {
+                "int": int,
+                "float": float,
+                "round": round,
+                "max": max,
+                "min": min,
+                "range": range,
+                "print": print,
+            },
+            "json": json,
+            "math": math,
+            "random": random,
+        }
+        # Strip import line already validated by _validate_ast_safety
+        body_no_import = "\n".join(
+            ln for ln in sim_script.splitlines() if not ln.strip().startswith("import ")
+        )
+        with redirect_stdout(buf):
+            exec(compile(body_no_import, "<nammarelay-sandbox>", "exec"), safe_globals, {})
+        out = json.loads(buf.getvalue().strip())
+        runtime_label = "ast-restricted-inprocess-sandbox"
 
     weakest = "Metro / Rail -> Last-Mile Bus Bay Transfer"
     if disruption_severity >= 0.6:

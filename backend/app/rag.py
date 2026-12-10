@@ -7,7 +7,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import chromadb
+try:
+    import chromadb
+except Exception:  # noqa: BLE001
+    chromadb = None  # type: ignore[assignment]
 
 from .config import settings
 from .gateway import nim_embed_texts
@@ -117,12 +120,23 @@ class TransitKnowledgeAndState:
         self._init_sqlite()
 
         Path(settings.chroma_path).mkdir(parents=True, exist_ok=True)
-        self.chroma_client = chromadb.PersistentClient(path=settings.chroma_path)
-        self.collection = self.chroma_client.get_or_create_collection(
-            name="bengaluru_transit_memory",
-            metadata={"hnsw:space": "cosine"},
-        )
-        self._seeded = self.collection.count() >= len(BENGALURU_TRANSIT_KNOWLEDGE)
+        self.chroma_client = None
+        self.collection = None
+        self._mem_docs: list[dict[str, Any]] = []
+        if chromadb is not None:
+            try:
+                self.chroma_client = chromadb.PersistentClient(path=settings.chroma_path)
+                self.collection = self.chroma_client.get_or_create_collection(
+                    name="bengaluru_transit_memory",
+                    metadata={"hnsw:space": "cosine"},
+                )
+                self._seeded = self.collection.count() >= len(BENGALURU_TRANSIT_KNOWLEDGE)
+            except Exception:
+                self.chroma_client = None
+                self.collection = None
+                self._seeded = False
+        else:
+            self._seeded = False
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -169,9 +183,14 @@ class TransitKnowledgeAndState:
                 """
             )
 
+    def knowledge_doc_count(self) -> int:
+        if self.collection is not None:
+            return self.collection.count()
+        return len(self._mem_docs)
+
     async def ensure_seeded(self) -> None:
-        """Seed Chroma with Bengaluru multi-modal transit operational knowledge using NIM embeddings."""
-        if self._seeded and self.collection.count() >= len(BENGALURU_TRANSIT_KNOWLEDGE):
+        """Seed Chroma (or fallback memory store) with Bengaluru multi-modal transit operational knowledge."""
+        if self._seeded and self.knowledge_doc_count() >= len(BENGALURU_TRANSIT_KNOWLEDGE):
             return
         ids = [doc["id"] for doc in BENGALURU_TRANSIT_KNOWLEDGE]
         docs = [f"{doc['title']}: {doc['content']}" for doc in BENGALURU_TRANSIT_KNOWLEDGE]
@@ -180,23 +199,38 @@ class TransitKnowledgeAndState:
             embeddings = await nim_embed_texts(docs, input_type="passage")
         except Exception:
             embeddings = _deterministic_fallback_embed(docs)
-        self.collection.upsert(ids=ids, documents=docs, metadatas=metas, embeddings=embeddings)
+        if self.collection is not None:
+            self.collection.upsert(ids=ids, documents=docs, metadatas=metas, embeddings=embeddings)
+        else:
+            self._mem_docs = [
+                {"id": i, "title": m["title"], "content": d, "embedding": e}
+                for i, d, m, e in zip(ids, docs, metas, embeddings)
+            ]
         self._seeded = True
 
     async def search_knowledge(self, query: str, top_k: int = 3) -> list[dict[str, str]]:
-        """Retrieve relevant Bengaluru transit coordination knowledge from Chroma."""
+        """Retrieve relevant Bengaluru transit coordination knowledge from Chroma or cosine store."""
         await self.ensure_seeded()
         try:
             q_emb = await nim_embed_texts([query], input_type="query")
         except Exception:
             q_emb = _deterministic_fallback_embed([query])
-        results = self.collection.query(query_embeddings=q_emb, n_results=min(top_k, self.collection.count()))
-        hits: list[dict[str, str]] = []
-        docs = (results.get("documents") or [[]])[0]
-        metas = (results.get("metadatas") or [[]])[0]
-        for doc, meta in zip(docs, metas):
-            hits.append({"title": (meta or {}).get("title", "Transit Memory"), "content": doc})
-        return hits
+        if self.collection is not None:
+            results = self.collection.query(query_embeddings=q_emb, n_results=min(top_k, self.collection.count()))
+            hits: list[dict[str, str]] = []
+            docs = (results.get("documents") or [[]])[0]
+            metas = (results.get("metadatas") or [[]])[0]
+            for doc, meta in zip(docs, metas):
+                hits.append({"title": (meta or {}).get("title", "Transit Memory"), "content": doc})
+            return hits
+        qv = q_emb[0]
+        scored = []
+        for item in self._mem_docs:
+            ev = item["embedding"]
+            dot = sum(a * b for a, b in zip(qv, ev))
+            scored.append((dot, item))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [{"title": x[1]["title"], "content": x[1]["content"]} for x in scored[:top_k]]
 
     def save_run(self, plan_dict: dict[str, Any], prompt: str) -> None:
         now = datetime.now(timezone.utc).isoformat()
@@ -351,7 +385,7 @@ class TransitKnowledgeAndState:
                 "rejected": (dec["rejected"] or 0) if dec else 0,
                 "pending": (dec["pending"] or 0) if dec else 0,
             },
-            "chroma_knowledge_docs": self.collection.count(),
+            "chroma_knowledge_docs": self.knowledge_doc_count(),
             "recent_runs": [dict(r) for r in recent_rows],
         }
 

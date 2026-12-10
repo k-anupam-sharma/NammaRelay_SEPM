@@ -47,7 +47,7 @@ async def health() -> dict[str, Any]:
         "brain_model": settings.brain_model,
         "worker_model": settings.worker_model,
         "embed_model": settings.embed_model,
-        "chroma_docs": store.collection.count(),
+        "chroma_docs": store.knowledge_doc_count(),
         "optional_adapters": {
             "tavily": bool(settings.tavily_api_key),
             "langfuse": bool(settings.langfuse_public_key and settings.langfuse_secret_key),

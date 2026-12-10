@@ -261,6 +261,18 @@ npm run dev
 ```
 Open **[http://localhost:3000](http://localhost:3000)** in your browser!
 
+### Step 5: Deploy Together on Vercel (Vercel Services — Beta)
+NammaRelay includes a root [`vercel.json`](./vercel.json) configured with **Vercel Services** (currently in Beta on all Vercel plans) so the Next.js `frontend/` and Python FastAPI `backend/` deploy together in one atomic project, routing `/api/*` straight to FastAPI and `/*` to Next.js:
+
+1. Import `https://github.com/k-anupam-sharma/SEPM_Project_5th_Sem` in Vercel (Root Directory `.`).
+2. Add these **Environment Variables** in Vercel Project Settings (Production & Preview):
+   - `NVIDIA_API_KEY` (Secret)
+   - `GOOGLE_MAPS_API_KEY` (Secret)
+   - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (Plain — client-side map & Places SDK)
+   - `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (enables up to 5 GB Python bundle support for LangGraph/LiteLLM/Chroma)
+   - Leave `NEXT_PUBLIC_API_BASE_URL` unset on Vercel so `/api/*` resolves cleanly on the same domain.
+3. Deploy! On Vercel Fluid Compute, temporary SQLite/Chroma files automatically use `/tmp/nammarelay_data` and the Python sandbox falls back cleanly to AST-validated in-process isolation if needed.
+
 ---
 
 ## 8. Testing, Evals & Troubleshooting
