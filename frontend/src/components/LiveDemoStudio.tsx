@@ -13,6 +13,7 @@ import {
   Footprints,
   Languages,
   Loader2,
+  Mic,
   Network,
   ShieldCheck,
   Sparkles,
@@ -33,6 +34,9 @@ import { TransitMapCanvas } from "./TransitMapCanvas";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
+const VOICE_AGENT_URL =
+  process.env.NEXT_PUBLIC_VOICE_AGENT_URL ||
+  "https://elevenlabs.io/app/talk-to?agent_id=agent_7201m9gnnvhefzh89vhgeyh5e59b";
 
 const DISRUPTION_CHIPS = [
   { label: "Normal Peak", value: "" },
@@ -234,29 +238,39 @@ export function LiveDemoStudio({
               Python Sandbox in real time.
             </p>
           </div>
-          <div className="inline-flex rounded-xl bg-white/15 p-1 backdrop-blur-sm self-start">
-            <button
-              type="button"
-              onClick={() => setRole("commuter")}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                role === "commuter"
-                  ? "bg-white text-ink shadow"
-                  : "text-blue-100 hover:text-white"
-              }`}
+          <div className="flex flex-wrap items-center gap-2.5 self-start">
+            <a
+              href={VOICE_AGENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold hover:bg-slate-800 transition shadow-sm"
             >
-              Commuter Shield
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole("dispatcher")}
-              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
-                role === "dispatcher"
-                  ? "bg-white text-ink shadow"
-                  : "text-blue-100 hover:text-white"
-              }`}
-            >
-              Dispatcher Copilot
-            </button>
+              <Mic className="w-3.5 h-3.5 text-amberSignal" /> Hands-Free Voice Guide
+            </a>
+            <div className="inline-flex rounded-xl bg-white/15 p-1 backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => setRole("commuter")}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                  role === "commuter"
+                    ? "bg-white text-ink shadow"
+                    : "text-blue-100 hover:text-white"
+                }`}
+              >
+                Commuter Shield
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("dispatcher")}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+                  role === "dispatcher"
+                    ? "bg-white text-ink shadow"
+                    : "text-blue-100 hover:text-white"
+                }`}
+              >
+                Dispatcher Copilot
+              </button>
+            </div>
           </div>
         </div>
 

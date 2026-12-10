@@ -2,6 +2,9 @@
 
 > **In One Sentence:** Unlike Google Maps or Apple Maps—which only show static paths—**NammaRelay** acts like an active air-traffic controller for **Bengaluru's BMTC Buses, Namma Metro, and Trains**, predicting broken transfers *before* you get stranded, checking safe station exit gates via OpenStreetMap, and recommending feeder-bus holds for human dispatcher approval.
 
+- **Live Web App (Vercel):** https://namma-relay.vercel.app
+- **Hands-Free Voice Guide (ElevenLabs ElevenAgents):** https://elevenlabs.io/app/talk-to?agent_id=agent_7201m9gnnvhefzh89vhgeyh5e59b
+
 ---
 
 ## Table of Contents
@@ -269,6 +272,7 @@ NammaRelay includes a root [`vercel.json`](./vercel.json) configured with **Verc
    - `NVIDIA_API_KEY` (Secret)
    - `GOOGLE_MAPS_API_KEY` (Secret)
    - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (Plain — client-side map & Places SDK)
+   - `NEXT_PUBLIC_VOICE_AGENT_URL` (Plain — `https://elevenlabs.io/app/talk-to?agent_id=agent_7201m9gnnvhefzh89vhgeyh5e59b`)
    - `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (enables up to 5 GB Python bundle support for LangGraph/LiteLLM/Chroma)
    - Leave `NEXT_PUBLIC_API_BASE_URL` unset on Vercel so `/api/*` resolves cleanly on the same domain.
 3. Deploy! On Vercel Fluid Compute, temporary SQLite/Chroma files automatically use `/tmp/nammarelay_data` and the Python sandbox falls back cleanly to AST-validated in-process isolation if needed.

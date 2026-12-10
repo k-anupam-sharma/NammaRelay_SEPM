@@ -11,12 +11,17 @@ import {
   Cpu,
   Footprints,
   Layers,
+  Mic,
   ShieldCheck,
   Sparkles,
   TrainFront,
   TramFront,
   UserCheck,
 } from "lucide-react";
+
+const VOICE_AGENT_URL =
+  process.env.NEXT_PUBLIC_VOICE_AGENT_URL ||
+  "https://elevenlabs.io/app/talk-to?agent_id=agent_7201m9gnnvhefzh89vhgeyh5e59b";
 import {
   HeroIsometricBengaluruScene,
   InterchangeCutawayDiagram,
@@ -135,12 +140,22 @@ export default function HomePage() {
             <a href="#metrics" className="hover:text-ink transition">Metrics & Evals</a>
           </nav>
 
-          <a
-            href="#live-demo"
-            className="px-4 py-2 rounded-xl bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm"
-          >
-            Try Live Demo
-          </a>
+          <div className="flex items-center gap-2.5">
+            <a
+              href={VOICE_AGENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs sm:text-sm font-bold hover:border-steel/50 hover:bg-steel-soft transition"
+            >
+              <Mic className="w-3.5 h-3.5 text-steel" /> Voice Agent
+            </a>
+            <a
+              href="#live-demo"
+              className="px-4 py-2 rounded-xl bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm"
+            >
+              Try Live Demo
+            </a>
+          </div>
         </div>
       </header>
 
@@ -173,6 +188,14 @@ export default function HomePage() {
                 className="px-6 py-3.5 rounded-xl bg-ink text-white text-sm font-bold hover:bg-slate-800 transition shadow-md"
               >
                 Launch Live Agent Demo
+              </a>
+              <a
+                href={VOICE_AGENT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-steel text-white text-sm font-bold hover:bg-steel-dark transition shadow-md"
+              >
+                <Mic className="w-4 h-4" /> Talk to Voice Agent
               </a>
               <a
                 href="#problem"
@@ -446,6 +469,16 @@ export default function HomePage() {
             <div><a href="#coordination" className="hover:text-white">Specialist Agents</a></div>
             <div><a href="#brain" className="hover:text-white">10-Layer Brain</a></div>
             <div><a href="#live-demo" className="hover:text-white">Interactive Demo</a></div>
+            <div>
+              <a
+                href={VOICE_AGENT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white inline-flex items-center gap-1"
+              >
+                ElevenLabs Voice Agent
+              </a>
+            </div>
           </div>
 
           <div className="space-y-2 text-xs">
