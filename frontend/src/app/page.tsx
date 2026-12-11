@@ -26,6 +26,10 @@ import {
   HeroIsometricBengaluruScene,
   InterchangeCutawayDiagram,
 } from "@/components/IsometricTransitArt";
+import {
+  ElevenLabsVoiceWidget,
+  triggerOpenVoiceWidget,
+} from "@/components/ElevenLabsVoiceWidget";
 import { LiveDemoStudio } from "@/components/LiveDemoStudio";
 import { ObservabilityPanel } from "@/components/ObservabilityPanel";
 
@@ -141,14 +145,13 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <a
-              href={VOICE_AGENT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={triggerOpenVoiceWidget}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-ink text-xs sm:text-sm font-bold hover:border-steel/50 hover:bg-steel-soft transition"
             >
               <Mic className="w-3.5 h-3.5 text-steel" /> Voice Agent
-            </a>
+            </button>
             <a
               href="#live-demo"
               className="px-4 py-2 rounded-xl bg-ink text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm"
@@ -189,14 +192,13 @@ export default function HomePage() {
               >
                 Launch Live Agent Demo
               </a>
-              <a
-                href={VOICE_AGENT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={triggerOpenVoiceWidget}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-steel text-white text-sm font-bold hover:bg-steel-dark transition shadow-md"
               >
                 <Mic className="w-4 h-4" /> Talk to Voice Agent
-              </a>
+              </button>
               <a
                 href="#problem"
                 className="px-6 py-3.5 rounded-xl bg-white border border-slate-200 text-ink text-sm font-bold hover:bg-slate-50 transition"
@@ -470,14 +472,13 @@ export default function HomePage() {
             <div><a href="#brain" className="hover:text-white">10-Layer Brain</a></div>
             <div><a href="#live-demo" className="hover:text-white">Interactive Demo</a></div>
             <div>
-              <a
-                href={VOICE_AGENT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={triggerOpenVoiceWidget}
                 className="hover:text-white inline-flex items-center gap-1"
               >
                 ElevenLabs Voice Agent
-              </a>
+              </button>
             </div>
           </div>
 
@@ -491,6 +492,8 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      {/* Embedded ElevenLabs Voice Assistant Widget */}
+      <ElevenLabsVoiceWidget />
     </div>
   );
 }

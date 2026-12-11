@@ -29,6 +29,7 @@ import type {
   TraceStep,
   TransitLeg,
 } from "@/types/nammarelay";
+import { triggerOpenVoiceWidget } from "./ElevenLabsVoiceWidget";
 import { PlacesAutocompleteInput } from "./PlacesAutocompleteInput";
 import { TransitMapCanvas } from "./TransitMapCanvas";
 
@@ -239,14 +240,13 @@ export function LiveDemoStudio({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 self-start">
-            <a
-              href={VOICE_AGENT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={triggerOpenVoiceWidget}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold hover:bg-slate-800 transition shadow-sm"
             >
               <Mic className="w-3.5 h-3.5 text-amberSignal" /> Hands-Free Voice Guide
-            </a>
+            </button>
             <div className="inline-flex rounded-xl bg-white/15 p-1 backdrop-blur-sm">
               <button
                 type="button"
